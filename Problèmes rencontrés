@@ -1,0 +1,4 @@
+- Base de données non persistante
+- Tuya : Réauthentification nécessaire
+- Raspberry Pi : RAM insuffisente => Passage sur Pi 5 8Go
+- Utilisation du Tuya et des Meross => HomeAssistant 
