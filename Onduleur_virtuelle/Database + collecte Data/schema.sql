@@ -7,6 +7,7 @@ USE ondulateur;
 CREATE TABLE IF NOT EXISTS inverter_readings (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     device_sn VARCHAR(100) NOT NULL,
+    scenario VARCHAR(32) NOT NULL,
     device_id BIGINT UNSIGNED NULL,
     device_type VARCHAR(64) NULL,
     device_state VARCHAR(64) NULL,

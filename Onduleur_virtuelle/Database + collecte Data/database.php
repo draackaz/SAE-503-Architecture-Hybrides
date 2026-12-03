@@ -1,6 +1,9 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . DIRECTORY_SEPARATOR . 'collector-config.php';
+loadCollectorConfiguration();
+
 function createDatabaseConnection(): PDO
 {
     $host = getenv('DB_HOST') ?: '127.0.0.1';
