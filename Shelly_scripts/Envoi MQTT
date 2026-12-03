@@ -1,0 +1,18 @@
+let status;
+
+//publish to topic every 1000ms
+let notifyTimer = Timer.set(
+   15*60*1000,
+   true,
+   function() {
+     status = Shelly.getComponentStatus("switch", 1);
+     let watts1 = status.apower;
+     status = Shelly.getComponentStatus("switch", 2);
+     let watts2 = status.apower;
+     status = Shelly.getComponentStatus("switch", 3);
+     let watts3 = status.apower;
+     MQTT.publish("maison1/prise1/conso", JSON.stringify(watts1), 0, true);
+     MQTT.publish("maison1/prise2/conso", JSON.stringify(watts2), 0, true);
+     MQTT.publish("maison1/prise3/conso", JSON.stringify(watts3), 0, true);
+   }
+ );
