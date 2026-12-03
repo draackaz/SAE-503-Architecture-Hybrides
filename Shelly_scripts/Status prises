@@ -1,0 +1,24 @@
+let notifyTimer = Timer.set(
+   2000,
+   true,
+   function() {
+
+status = Shelly.getComponentStatus("switch", 1);
+if (status["output"]==true){
+  MQTT.publish("maison1/prise1/status", "true", 0, true);
+} else{
+  MQTT.publish("maison1/prise1/status", "false", 0, true);
+}
+status = Shelly.getComponentStatus("switch", 2);
+if (status["output"]==true){
+  MQTT.publish("maison1/prise2/status", "true", 0, true);
+} else{
+  MQTT.publish("maison1/prise2/status", "false", 0, true);
+}
+status = Shelly.getComponentStatus("switch", 3);
+if (status["output"]==true){
+  MQTT.publish("maison1/prise3/status", "true", 0, true);
+} else{
+  MQTT.publish("maison1/prise3/status", "false", 0, true);
+}
+});
