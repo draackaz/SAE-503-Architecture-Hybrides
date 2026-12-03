@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . DIRECTORY_SEPARATOR . 'weather.php';
+
 $scenarios = [
     'sunny' => ['label' => 'Ensoleille', 'icon' => 'sun'],
     'cloudy' => ['label' => 'Nuageux', 'icon' => 'cloud'],
@@ -6,12 +8,34 @@ $scenarios = [
     'night' => ['label' => 'Nuit', 'icon' => 'moon'],
 ];
 
-$scenario = $_GET['scenario'] ?? 'sunny';
-if (!array_key_exists($scenario, $scenarios)) {
-    $scenario = 'sunny';
+$requestedScenario = $_GET['scenario'] ?? 'auto';
+if (!is_string($requestedScenario)
+    || $requestedScenario !== 'auto' && !array_key_exists($requestedScenario, $scenarios)
+) {
+    $requestedScenario = 'auto';
 }
 
-$json = @file_get_contents(__DIR__ . DIRECTORY_SEPARATOR . $scenario . '.json');
+$weatherInfo = null;
+$weatherError = null;
+if ($requestedScenario === 'auto') {
+    try {
+        $weatherInfo = fetchWeatherScenario(
+            getenv('OPENWEATHER_API_KEY') ?: '',
+            getenv('OPENWEATHER_LAT') ?: '',
+            getenv('OPENWEATHER_LON') ?: ''
+        );
+        $scenario = $weatherInfo['scenario'];
+    } catch (RuntimeException $exception) {
+        $weatherError = $exception->getMessage();
+        $scenario = null;
+    }
+} else {
+    $scenario = $requestedScenario;
+}
+
+$json = $scenario !== null
+    ? @file_get_contents(__DIR__ . DIRECTORY_SEPARATOR . $scenario . '.json')
+    : false;
 $data = $json !== false ? json_decode($json, true) : null;
 
 $values = [];
@@ -40,7 +64,7 @@ $serial = $text($values, 'SN1');
 $gridText = abs($grid) >= 1000 ? number_format(abs($grid) / 1000, 2, ',', ' ') . ' kW' : number_format(abs($grid), 0, ',', ' ') . ' W';
 $gridDirection = $grid >= 0 ? 'Injection au reseau' : 'Import du reseau';
 $gridClass = $grid >= 0 ? 'positive' : 'negative';
-$error = $data === null;
+$error = $weatherError !== null || $data === null;
 ?>
 <!doctype html>
 <html lang="fr">
@@ -155,20 +179,38 @@ $error = $data === null;
     <section class="toolbar">
         <div>
             <h2>Tableau de bord</h2>
-            <p><?= htmlspecialchars($scenarios[$scenario]['label']) ?> - <?= $systemTime ?></p>
+            <?php if ($scenario !== null): ?>
+                <p><?= htmlspecialchars($scenarios[$scenario]['label']) ?> - <?= $systemTime ?></p>
+            <?php else: ?>
+                <p>Scenario automatique indisponible</p>
+            <?php endif; ?>
         </div>
         <nav class="scenario-select" aria-label="Choisir un scenario">
+            <a class="<?= $requestedScenario === 'auto' ? 'active' : '' ?>" href="?scenario=auto">Automatique</a>
             <?php foreach ($scenarios as $key => $scenarioInfo): ?>
-                <a class="<?= $key === $scenario ? 'active' : '' ?>" href="?scenario=<?= urlencode($key) ?>">
+                <a class="<?= $key === $requestedScenario ? 'active' : '' ?>" href="?scenario=<?= urlencode($key) ?>">
                     <?= htmlspecialchars($scenarioInfo['label']) ?>
                 </a>
             <?php endforeach; ?>
+            <a href="http://127.0.0.1:8081/">Collecteur independant</a>
         </nav>
     </section>
 
     <?php if ($error): ?>
-        <div class="error">Impossible de charger les donnees de simulation.</div>
+        <div class="error">
+            <?php if ($weatherError !== null): ?>
+                <?= htmlspecialchars($weatherError, ENT_QUOTES, 'UTF-8') ?>
+                Configurez OpenWeather ou choisissez un scenario manuel.
+            <?php else: ?>
+                Impossible de charger les donnees de simulation.
+            <?php endif; ?>
+        </div>
     <?php else: ?>
+        <?php if ($weatherInfo !== null): ?>
+            <p>Meteo a <?= htmlspecialchars($weatherInfo['location'], ENT_QUOTES, 'UTF-8') ?> :
+                <?= htmlspecialchars($weatherInfo['description'], ENT_QUOTES, 'UTF-8') ?>.
+                Scenario selectionne automatiquement.</p>
+        <?php endif; ?>
         <section class="cards">
             <article class="card">
                 <div class="card-label">Production solaire</div>
