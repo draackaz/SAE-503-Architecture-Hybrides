@@ -1,0 +1,74 @@
+MQTT.subscribe("maison1/prise3/status", function(topic, message) {
+    try {
+        console.log("Received MQTT message on topic:", topic);
+        console.log("Raw payload:", message);
+
+        let data;
+        try {
+            data = JSON.parse(message);
+            console.log("Parsed JSON:", data);
+        } catch (err) {
+            console.log("Payload is not valid JSON, using raw string.");
+            data = message;
+        }
+        print(data.state);
+        if (typeof data === "object" && data.state === "true") {
+            Shelly.call("Switch.Set", { id: 3, on: true });
+        } else if (typeof data === "object" && data.state === "false") {
+            Shelly.call("Switch.Set", { id: 3, on: false });
+        }
+
+    } catch (err) {
+        console.log("Error handling MQTT message:", err);
+    }
+});
+
+MQTT.subscribe("maison1/prise2/status", function(topic, message) {
+    try {
+        console.log("Received MQTT message on topic:", topic);
+        console.log("Raw payload:", message);
+
+        let data;
+        try {
+            data = JSON.parse(message);
+            console.log("Parsed JSON:", data);
+        } catch (err) {
+            console.log("Payload is not valid JSON, using raw string.");
+            data = message;
+        }
+        print(data.state);
+        if (typeof data === "object" && data.state === "true") {
+            Shelly.call("Switch.Set", { id: 2, on: true });
+        } else if (typeof data === "object" && data.state === "false") {
+            Shelly.call("Switch.Set", { id: 2, on: false });
+        }
+
+    } catch (err) {
+        console.log("Error handling MQTT message:", err);
+    }
+});
+
+MQTT.subscribe("maison1/prise1/status", function(topic, message) {
+    try {
+        console.log("Received MQTT message on topic:", topic);
+        console.log("Raw payload:", message);
+
+        let data;
+        try {
+            data = JSON.parse(message);
+            console.log("Parsed JSON:", data);
+        } catch (err) {
+            console.log("Payload is not valid JSON, using raw string.");
+            data = message;
+        }
+        print(data.state);
+        if (typeof data === "object" && data.state === "true") {
+            Shelly.call("Switch.Set", { id: 1, on: true });
+        } else if (typeof data === "object" && data.state === "false") {
+            Shelly.call("Switch.Set", { id: 1, on: false });
+        }
+
+    } catch (err) {
+        console.log("Error handling MQTT message:", err);
+    }
+});
